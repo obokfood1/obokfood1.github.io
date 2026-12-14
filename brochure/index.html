@@ -297,7 +297,8 @@ var LOGO_WORD = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAggAAAEECAYAAABN1
 var USE_LOCAL = false;
 var LOCAL_DIR = 'images/';
 /* 12-14: obok.co.kr 이 이 사이트(GitHub Pages)로 바뀌어 예전 사진·상세 페이지는 cafe24 주소에만 남음 */
-var HOSTS = ['https://obokfoods.cafe24.com', 'http://www.obok.co.kr'];
+/* 12-14: 사진을 이 저장소 brochure/images/ 로 옮김(900px). 없으면 cafe24 → 옛 주소 순서로 찾음 */
+var HOSTS = ['LOCAL', 'https://obokfoods.cafe24.com', 'http://www.obok.co.kr'];
 var VIEW = 'http://www.obok.co.kr/2021/view_product.html?idx=';
 
 var LANG = 'ko';
@@ -593,7 +594,7 @@ var MALLS = [
 /* ---------- 이미지 ---------- */
 function imgSrc(path, hostIdx){
   if(typeof IMG_DATA !== 'undefined' && IMG_DATA[path]) return IMG_DATA[path];
-  if(USE_LOCAL) return LOCAL_DIR + path.split('/').pop();
+  if(USE_LOCAL || HOSTS[hostIdx] === 'LOCAL') return LOCAL_DIR + path.split('/').pop();
   return HOSTS[hostIdx] + path;
 }
 function onImgError(el){
@@ -662,7 +663,7 @@ function openDetail(k){
     '<button type="button" class="dv-x" aria-label="닫기" onclick="closeDetail()">×</button>' +
     '<div class="dv-pics"><img class="dv-main" id="dv-main" src="' + imgSrc(pics[0],0) + '" alt="' + esc(nm(p)) + '" onerror="onDvError(this)" data-h="0" data-p="' + pics[0] + '">' +
     '<div class="dv-th">' + pics.map(function(s,i){
-      return '<img src="' + imgSrc(s,0) + '" data-p="' + s + '" data-h="0" alt="" class="' + (i?'':'on') + '" onerror="this.remove()" onclick="dvPick(this)">';
+      return '<img src="' + imgSrc(s,0) + '" data-p="' + s + '" data-h="0" alt="" class="' + (i?'':'on') + '" onerror="onThError(this)" onclick="dvPick(this)">';
     }).join('') + '</div></div>' +
     '<div class="dv-info"><h3>' + esc(nm(p)) + '</h3><div class="alt">' + esc(alt) + '</div>' +
     '<p class="desc">' + esc(ds(p)) + '</p>' +
@@ -679,6 +680,10 @@ function openDetail(k){
 function onDvError(el){
   var next = (+el.dataset.h) + 1;
   if(next < HOSTS.length){ el.dataset.h = next; el.src = imgSrc(el.dataset.p, next); }
+}
+function onThError(el){
+  var next = (+el.dataset.h) + 1;
+  if(next < HOSTS.length){ el.dataset.h = next; el.src = imgSrc(el.dataset.p, next); } else el.remove();
 }
 function dvPick(el){
   var main = document.getElementById('dv-main');
